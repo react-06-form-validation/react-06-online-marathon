@@ -50,3 +50,14 @@
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
+
+.errorText {
+  color: red;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+
+.button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
