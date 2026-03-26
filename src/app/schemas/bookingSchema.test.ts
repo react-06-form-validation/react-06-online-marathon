@@ -7,7 +7,7 @@ describe('Booking Schema', () => {
         bookerName: 'John Doe',
         bookerEmail: 'john.doe@example.com',
         eventName: 'React Workshop',
-        eventDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+        eventDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         numberOfGuests: 3,
         timeSlot: '10:00 AM',
         eventLink: 'https://example.com'
@@ -63,8 +63,7 @@ describe('Booking Schema', () => {
     });
 
     test('fails when eventDate is in the past', () => {
-        const result = schema.safeParse(createBookingData({eventDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)}));
-
+        const result = schema.safeParse(createBookingData({eventDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}));
         expect(result.success).toBe(false);
         expect(getFieldErrors(result, 'eventDate')).toContain(
             'Event date must be in the future'

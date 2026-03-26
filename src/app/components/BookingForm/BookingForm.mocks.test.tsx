@@ -55,7 +55,8 @@ describe('BookingForm Component', () => {
     render(<BookingForm />);
 
     const user = userEvent.setup();
-    await user.click(screen.getByText(/Book Event/i));
+    const submitButton = await screen.findByRole('button', { name: /Book Event/i });
+    await user.click(submitButton);
 
     expect(await screen.findAllByText(/ErrorMessage:/i)).toHaveLength(6);
   });

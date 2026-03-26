@@ -11,29 +11,28 @@ export default function BookingForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const fetchTimeSlots = async (signal) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const res = await fetch('/api/time-slots', { signal });
+      if (!res.ok) {
+        throw new Error('Failed to fetch time slots');
+      }
+      const data = await res.json();
+      setTimeSlots(data);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setError(err.message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     const controller = new AbortController();
-
-    const fetchTimeSlots = async () => {
-      try {
-        setIsLoading(true);
-        const res = await fetch('/api/time-slots', { signal: controller.signal });
-        if (!res.ok) {
-          throw new Error('Failed to fetch time slots');
-        }
-        const data = await res.json();
-        setTimeSlots(data);
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(err.message);
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchTimeSlots();
-
+    fetchTimeSlots(controller.signal);
     return () => controller.abort();
   }, []);
 
@@ -54,6 +53,7 @@ export default function BookingForm() {
       timeSlot: '',
       eventLink: '',
     },
+    mode: 'onTouched',
   });
 
   const onSubmit = () => {
@@ -124,7 +124,18 @@ export default function BookingForm() {
         {isLoading ? (
           <p>Loading slots...</p>
         ) : error ? (
-          <p className={styles.errorText}>Error: {error}</p>
+          <>
+            <p className={styles.errorText}>
+              Failed to load time slots. Please refresh the page.
+            </p>
+            <button
+              type="button"
+              className={styles.retryButton}
+              onClick={() => fetchTimeSlots()}
+            >
+              Retry
+            </button>
+          </>
         ) : (
           <select id="timeSlot" {...register('timeSlot')} className={styles.input}>
             <option value="">Select a time slot</option>
@@ -151,11 +162,12 @@ export default function BookingForm() {
         <ErrorMessage message={errors.eventLink?.message} />
       </div>
 
-      <button className={styles.button} type="submit" disabled={isLoading || !!error}>
-        <span style={{ display: isLoading && timeSlots.length === 0 ? 'none' : 'inline' }}>
-          Book Event
-        </span>
-        {isLoading && timeSlots.length === 0 && <span>Loading...</span>}
+      <button
+        className={styles.button}
+        type="submit"
+        disabled={(isLoading && timeSlots.length === 0) || !!error}
+      >
+        {isLoading && timeSlots.length === 0 ? 'Loading...' : 'Book Event'}
       </button>
     </form>
   );

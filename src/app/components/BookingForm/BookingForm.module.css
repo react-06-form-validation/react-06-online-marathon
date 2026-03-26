@@ -61,3 +61,17 @@
   background-color: #ccc;
   cursor: not-allowed;
 }
+
+.retryButton {
+  padding: 0.5rem;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  width: fit-content;
+}
+
+.retryButton:hover {
+  background-color: #e0e0e0;
+}

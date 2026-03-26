@@ -9,7 +9,9 @@ export const createBookingSchema = (availableSlots = []) =>
       z.string().email('Invalid email address').optional()
     ),
     eventName: z.string().min(2, 'Event name must be at least 2 characters long'),
-    eventDate: z.coerce.date().refine((date) => {
+    eventDate: z.string().refine((dateStr) => {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return false;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       return date > today;
@@ -30,7 +32,7 @@ export const createBookingSchema = (availableSlots = []) =>
     timeSlot: z
       .string()
       .min(1, 'Selected time slot is unavailable')
-      .refine((val) => availableSlots.includes(val), {
+      .refine((val) => availableSlots.length === 0 || availableSlots.includes(val), {
         message: 'Selected time slot is unavailable',
       }),
     eventLink: z.string().url('Invalid URL. Please enter a valid event link'),
